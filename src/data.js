@@ -3,46 +3,58 @@
 
 export const profile = {
   name: "Bùi Hải Đăng",
-  role: "Fullstack Node.js Developer",
+  role: "Fullstack Developer Intern",
   tagline:
     "Sinh viên Kỹ thuật phần mềm tại FPT University, tập trung vào backend và đang mở rộng sang fullstack.",
   about: [
-    "Mình là sinh viên Kỹ thuật phần mềm tại FPT University, tập trung vào backend và đang phát triển thêm kỹ năng fullstack với Node.js.",
-    "Mình đang tìm cơ hội thực tập (OJT) để học hỏi và đóng góp trong môi trường làm sản phẩm thật.", // TODO: sửa lại theo ý bạn
+    "Mình là sinh viên Kỹ thuật phần mềm tại FPT University (học kỳ 5/9), tập trung vào backend và đang phát triển thêm kỹ năng fullstack với TypeScript, Node.js và React.",
+    "Mình đang tìm cơ hội thực tập (OJT) fullstack, thiên về backend, để học hỏi từ mentor và đóng góp trong môi trường làm sản phẩm thật.",
   ],
-  email: "danghaibui6@gmail.com", // TODO: kiểm tra lại, đây là email sẽ hiện công khai trên web
+  email: "danghaibui6@gmail.com",
   github: "https://github.com/NOXELUM",
-  linkedin: "www.linkedin.com/in/buihaidangdev", // TODO: dán link LinkedIn, để trống thì sẽ ẩn
-  cv: "/cv.pdf", // TODO: bỏ file CV vào thư mục public/ và đặt tên cv.pdf
+  linkedin: "https://www.linkedin.com/in/buihaidangdev", // đã thêm https:// để link không bị 404
+  cv: "/cv.pdf", // thay bằng file BuiHaiDang_Fullstack_OJT.pdf, đặt tên cv.pdf trong public/
 };
 
 export const skills = [
-  { group: "Ngôn ngữ", items: ["Java", "JavaScript", "TypeScript", "SQL"] },
-  { group: "Backend", items: ["Node.js", "Express", "Spring", "REST API"] },
-  { group: "Frontend", items: ["React"] },
-  { group: "Database", items: ["PostgreSQL", "MySQL"] },
-  { group: "Tools", items: ["Git", "Linux", "Docker", "Bun"] },
+  { group: "Ngôn ngữ", items: ["TypeScript", "Java", "JavaScript", "SQL"] },
+  {
+    group: "Backend",
+    items: ["Node.js", "Express", "Prisma", "REST API", "Java Servlet/JSP"],
+  },
+  { group: "Frontend", items: ["React", "HTML/CSS"] },
+  { group: "Database", items: ["PostgreSQL", "SQL Server"] },
+  { group: "Tools", items: ["Git", "GitHub", "Swagger/OpenAPI", "Bun"] },
+  { group: "Đang học", items: ["Spring Boot"] },
 ];
-// Mẹo: chỉ ghi những gì bạn thật sự dùng được, nhà tuyển dụng sẽ hỏi.
+// Đã bỏ: Spring (mới đang học), MySQL, Docker, Linux (không thấy trong 2 repo, chưa có bằng chứng).
+// Muốn thêm lại thì chỉ thêm khi bạn trả lời được câu hỏi phỏng vấn về nó.
 
 export const projects = [
   {
-    title: "SupportHub AI",
-    summary:
-      "Hệ thống helpdesk/ticketing có hỗ trợ AI. Dự án cá nhân dùng để luyện thiết kế hệ thống và làm sản phẩm từ đầu.", // TODO: sửa cho đúng thực tế
-    stack: ["Spring Boot", "React", "PostgreSQL"],
-    demo: "", // TODO: link demo, để trống thì ẩn nút
-    repo: "", // TODO: link GitHub
-    image: "", // TODO: ví dụ '/projects/supporthub.png' (bỏ ảnh vào public/projects/)
-  },
-  {
     title: "Sports Center Management",
     summary:
-      "Dự án nhóm full-stack quản lý trung tâm thể thao. Phần mình đóng góp: REST API, phân quyền, PostgreSQL, kiểm thử và tài liệu Swagger.",
-    stack: ["REST API", "PostgreSQL", "Swagger"], // TODO: thêm ngôn ngữ/framework đã dùng
+      "Dự án nhóm 5 người (09/2026 – 11/2026): quản lý đặt lịch, lớp học, hội viên và báo cáo cho trung tâm thể thao. Phần mình làm: REST API backend (báo cáo, đặt lịch và ghi danh, danh sách lớp của huấn luyện viên) với phân quyền, validation và kiểm thử; cùng một phần frontend (slot picker, lịch lễ tân).",
+    stack: [
+      "TypeScript",
+      "Express",
+      "Prisma",
+      "PostgreSQL",
+      "React",
+      "OpenAPI/Swagger",
+    ],
     demo: "https://sports-center-management.vercel.app/",
-    repo: "https://github.com/NOXELUM/sports-center-management", // TODO: link repo (repo thuộc tổ chức HoiLauChay)
-    image: "",
+    repo: "https://github.com/NOXELUM/sports-center-management",
+    image: "", // TODO: bỏ ảnh chụp màn hình vào public/projects/ rồi điền, ví dụ '/projects/sports-center.png'
+  },
+  {
+    title: "Lẩu Truyện",
+    summary:
+      "Web đọc truyện tranh online (môn PRJ301, SWR302), nhóm 4 người, 06/2026 – 07/2026, viết bằng Java Servlet/JSP theo mô hình MVC. Phần mình làm: thiết kế lại trang cá nhân, các màn hình đọc truyện dạng single-page, đánh giá và bình luận, lịch sử đọc, quản lý mã giảm giá cho admin, giao diện Publisher dashboard và trang chủ (responsive mobile).",
+    stack: ["Java Servlet", "JSP/JSTL", "JDBC/JPA", "SQL Server", "JavaScript"],
+    demo: "",
+    repo: "https://github.com/NOXELUM/PRJ301_SWR302_MangaPage",
+    image: "", // TODO: ảnh chụp màn hình
   },
   {
     title: "Focus Quest",
@@ -50,7 +62,10 @@ export const projects = [
       "Web app học tập có game hóa (XP, level, streak, phần thưởng) giúp giảm xao nhãng khi học.",
     stack: ["React", "TanStack"],
     demo: "",
-    repo: "",
+    repo: "", // TODO: thêm link repo nếu có, nhà tuyển dụng sẽ muốn xem code
     image: "",
   },
 ];
+
+// SupportHub AI đã được bỏ khỏi danh sách vì chưa làm.
+// Khi nào bắt đầu làm thật thì thêm lại, ghi rõ trạng thái "đang làm".
