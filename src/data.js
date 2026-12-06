@@ -1,71 +1,141 @@
-// =====================================================
-// =====================================================
+// Toàn bộ nội dung nằm ở đây (VI/EN). Sửa file này là đủ, không cần đụng vào component.
 
 export const profile = {
-  name: "Bùi Hải Đăng",
-  role: "Fullstack Developer Intern",
-  tagline:
-    "Sinh viên Kỹ thuật phần mềm tại FPT University, tập trung vào backend và đang mở rộng sang fullstack.",
-  about: [
-    "Mình là sinh viên Kỹ thuật phần mềm tại FPT University (học kỳ 5/9), tập trung vào backend và đang phát triển thêm kỹ năng fullstack với TypeScript, Node.js và React.",
-    "Mình đang tìm cơ hội thực tập (OJT) fullstack, thiên về backend, để học hỏi từ mentor và đóng góp trong môi trường làm sản phẩm thật.",
-  ],
-  email: "danghaibui6@gmail.com",
-  github: "https://github.com/NOXELUM",
-  linkedin: "https://www.linkedin.com/in/buihaidangdev", // đã thêm https:// để link không bị 404
-  cv: "/cv.pdf", // thay bằng file BuiHaiDang_Fullstack_OJT.pdf, đặt tên cv.pdf trong public/
-};
-
-export const skills = [
-  { group: "Ngôn ngữ", items: ["TypeScript", "Java", "JavaScript", "SQL"] },
-  {
-    group: "Backend",
-    items: ["Node.js", "Express", "Prisma", "REST API", "Java Servlet/JSP"],
+  name: 'Bùi Hải Đăng',
+  handle: 'NOXELUM',
+  role: 'Fullstack Developer Intern',
+  email: 'danghaibui6@gmail.com',
+  github: 'https://github.com/NOXELUM',
+  linkedin: 'https://www.linkedin.com/in/buihaidangdev',
+  cv: '/cv.pdf',
+  status: { vi: 'Đang tìm OJT fullstack · thiên backend', en: 'Open to fullstack OJT · backend-leaning' },
+  tagline: {
+    vi: 'Sinh viên Kỹ thuật phần mềm tại FPT University. Mình xây backend cho đúng, rồi nối nó với giao diện cho mượt.',
+    en: 'Software Engineering student at FPT University. I build backends that hold up, then wire them to interfaces that feel good.',
   },
-  { group: "Frontend", items: ["React", "HTML/CSS"] },
-  { group: "Database", items: ["PostgreSQL", "SQL Server"] },
-  { group: "Tools", items: ["Git", "GitHub", "Swagger/OpenAPI", "Bun"] },
-  { group: "Đang học", items: ["Spring Boot"] },
-];
-// Đã bỏ: Spring (mới đang học), MySQL, Docker, Linux (không thấy trong 2 repo, chưa có bằng chứng).
-// Muốn thêm lại thì chỉ thêm khi bạn trả lời được câu hỏi phỏng vấn về nó.
+  about: [
+    {
+      vi: 'Mình đang học kỳ 5/9 ngành Kỹ thuật phần mềm tại FPT University (GPA 8.0/10), tập trung vào backend và mở rộng sang fullstack với TypeScript, Node.js và React.',
+      en: "I'm in semester 5 of 9 studying Software Engineering at FPT University (GPA 8.0/10), focused on backend and growing into fullstack with TypeScript, Node.js and React.",
+    },
+    {
+      vi: 'Mình muốn thực tập (OJT) trong môi trường làm sản phẩm thật, có mentor để học cách viết code mà người khác đọc và bảo trì được.',
+      en: 'I want an OJT in a team shipping real products, with a mentor, to learn how to write code that other people can read and maintain.',
+    },
+  ],
+}
+
+export const marquee = ['TypeScript', 'Express', 'Prisma', 'PostgreSQL', 'React', 'OpenAPI', 'Java Servlet', 'SQL Server', 'Git', 'Bun']
+
+export const stack = [
+  { group: { vi: 'Ngôn ngữ', en: 'Languages' }, items: ['TypeScript', 'Java', 'JavaScript', 'SQL'] },
+  { group: { vi: 'Backend', en: 'Backend' }, items: ['Node.js', 'Express', 'Prisma', 'REST API', 'Java Servlet/JSP'] },
+  { group: { vi: 'Frontend', en: 'Frontend' }, items: ['React', 'HTML/CSS'] },
+  { group: { vi: 'Cơ sở dữ liệu', en: 'Database' }, items: ['PostgreSQL', 'SQL Server'] },
+  { group: { vi: 'Công cụ', en: 'Tools' }, items: ['Git', 'GitHub', 'Swagger/OpenAPI', 'Bun'] },
+  { group: { vi: 'Đang học', en: 'Learning' }, items: ['Spring Boot'], learning: true },
+]
 
 export const projects = [
   {
-    title: "Sports Center Management",
-    summary:
-      "Dự án nhóm 5 người (09/2026 – 11/2026): quản lý đặt lịch, lớp học, hội viên và báo cáo cho trung tâm thể thao. Phần mình làm: REST API backend (báo cáo, đặt lịch và ghi danh, danh sách lớp của huấn luyện viên) với phân quyền, validation và kiểm thử; cùng một phần frontend (slot picker, lịch lễ tân).",
-    stack: [
-      "TypeScript",
-      "Express",
-      "Prisma",
-      "PostgreSQL",
-      "React",
-      "OpenAPI/Swagger",
+    id: '01',
+    title: 'Sports Center Management',
+    period: '09/2026 – 11/2026',
+    team: { vi: 'Nhóm 5 người', en: 'Team of 5' },
+    summary: {
+      vi: 'Hệ thống quản lý đặt lịch, lớp học, hội viên và báo cáo cho một trung tâm thể thao.',
+      en: 'A system for bookings, classes, memberships and reporting at a sports center.',
+    },
+    mine: [
+      { vi: 'REST API backend: báo cáo, đặt lịch và ghi danh, danh sách lớp của huấn luyện viên', en: 'Backend REST APIs: reports, booking and enrollment, trainer class rosters' },
+      { vi: 'Phân quyền, validation (Zod), tài liệu OpenAPI/Swagger và kiểm thử tự động', en: 'Authorization, Zod validation, OpenAPI/Swagger docs and automated tests' },
+      { vi: 'Một phần frontend: slot picker và lịch lễ tân', en: 'Part of the frontend: slot picker and reception calendar' },
     ],
-    demo: "https://sports-center-management.vercel.app/",
-    repo: "https://github.com/NOXELUM/sports-center-management",
-    image: "", // TODO: bỏ ảnh chụp màn hình vào public/projects/ rồi điền, ví dụ '/projects/sports-center.png'
+    stack: ['TypeScript', 'Express', 'Prisma', 'PostgreSQL', 'React', 'OpenAPI'],
+    demo: 'https://sports-center-management.vercel.app/',
+    repo: 'https://github.com/NOXELUM/sports-center-management',
   },
   {
-    title: "Lẩu Truyện",
-    summary:
-      "Web đọc truyện tranh online (môn PRJ301, SWR302), nhóm 4 người, 06/2026 – 07/2026, viết bằng Java Servlet/JSP theo mô hình MVC. Phần mình làm: thiết kế lại trang cá nhân, các màn hình đọc truyện dạng single-page, đánh giá và bình luận, lịch sử đọc, quản lý mã giảm giá cho admin, giao diện Publisher dashboard và trang chủ (responsive mobile).",
-    stack: ["Java Servlet", "JSP/JSTL", "JDBC/JPA", "SQL Server", "JavaScript"],
-    demo: "",
-    repo: "https://github.com/NOXELUM/PRJ301_SWR302_MangaPage",
-    image: "", // TODO: ảnh chụp màn hình
+    id: '02',
+    title: 'Lẩu Truyện',
+    period: '06/2026 – 07/2026',
+    team: { vi: 'Nhóm 4 người', en: 'Team of 4' },
+    summary: {
+      vi: 'Web đọc truyện tranh online (môn PRJ301, SWR302) viết bằng Java Servlet/JSP theo mô hình MVC.',
+      en: 'An online manga reading site (courses PRJ301, SWR302) built with Java Servlet/JSP in an MVC structure.',
+    },
+    mine: [
+      { vi: 'Thiết kế lại trang cá nhân và các màn hình đọc truyện dạng single-page', en: 'Redesigned the profile page and the single-page reader screens' },
+      { vi: 'Đánh giá, bình luận, lịch sử đọc', en: 'Ratings, comments, reading history' },
+      { vi: 'Quản lý mã giảm giá (admin), Publisher dashboard, trang chủ responsive', en: 'Coupon management (admin), Publisher dashboard, responsive home page' },
+    ],
+    stack: ['Java Servlet', 'JSP/JSTL', 'JDBC/JPA', 'SQL Server', 'JavaScript'],
+    // TODO: repo PRJ301_SWR302_MangaPage đang private (khách truy cập sẽ gặp 404). Điền link khi mở public.
+    repo: '',
   },
   {
-    title: "Focus Quest",
-    summary:
-      "Web app học tập có game hóa (XP, level, streak, phần thưởng) giúp giảm xao nhãng khi học.",
-    stack: ["React", "TanStack"],
-    demo: "",
-    repo: "", // TODO: thêm link repo nếu có, nhà tuyển dụng sẽ muốn xem code
-    image: "",
+    id: '03',
+    title: 'Focus Quest',
+    period: 'Side project',
+    team: { vi: 'Cá nhân', en: 'Solo' },
+    summary: {
+      vi: 'Web app học tập có game hóa (XP, level, streak, phần thưởng) để giảm xao nhãng khi học.',
+      en: 'A gamified study app (XP, levels, streaks, rewards) built to cut distraction while studying.',
+    },
+    mine: [],
+    stack: ['React', 'TanStack'],
+    status: { vi: 'Đang làm', en: 'In progress' },
+    demo: '',
+    repo: 'https://github.com/NOXELUM/Focus-Quest',
   },
-];
+  {
+    id: '04',
+    title: 'SupportHub AI',
+    period: '10/2026 – nay',
+    team: { vi: 'Cá nhân', en: 'Solo' },
+    summary: {
+      vi: 'Hệ thống helpdesk quản lý ticket hỗ trợ khách hàng với 3 vai trò: khách hàng, nhân viên hỗ trợ và quản trị viên. Giai đoạn 1 đang phát triển, chưa có phần AI.',
+      en: 'A helpdesk system for managing customer support tickets with three roles: customer, support agent and admin. Phase 1 is in development; the AI part comes later.',
+    },
+    mine: [],
+    // TODO: chưa liệt kê stack vì repo mới có docs/docker-compose, chưa có code backend/frontend. Điền khi có.
+    stack: [],
+    status: { vi: 'Đang làm', en: 'In progress' },
+    demo: '',
+    repo: 'https://github.com/NOXELUM/SupportHub-AI',
+  },
+]
 
-// SupportHub AI đã được bỏ khỏi danh sách vì chưa làm.
-// Khi nào bắt đầu làm thật thì thêm lại, ghi rõ trạng thái "đang làm".
+export const education = {
+  school: 'FPT University',
+  degree: { vi: 'Cử nhân Kỹ thuật phần mềm', en: 'B.Sc. Software Engineering' },
+  period: '08/2024 – 2028',
+  note: { vi: 'Học kỳ 5/9 · GPA 8.0/10', en: 'Semester 5 of 9 · GPA 8.0/10' },
+}
+
+export const ui = {
+  nav: {
+    work: { vi: 'Dự án', en: 'Work' },
+    stack: { vi: 'Công nghệ', en: 'Stack' },
+    about: { vi: 'Về mình', en: 'About' },
+    contact: { vi: 'Liên hệ', en: 'Contact' },
+  },
+  scroll: { vi: 'Cuộn xuống', en: 'Scroll' },
+  workTitle: { vi: 'Những thứ mình đã làm', en: 'Things I have built' },
+  workLead: { vi: 'Bốn dự án, ghi rõ phần mình làm.', en: 'Four projects, with my part spelled out.' },
+  myPart: { vi: 'Phần của mình', en: 'My part' },
+  code: { vi: 'Mã nguồn', en: 'Source' },
+  demo: { vi: 'Bản demo', en: 'Live demo' },
+  stackTitle: { vi: 'Công nghệ mình dùng', en: 'What I work with' },
+  stackLead: { vi: 'Chỉ những gì đã có trong dự án thật.', en: 'Only what shipped in real projects.' },
+  aboutTitle: { vi: 'Về mình', en: 'About me' },
+  contactTitle: { vi: 'Làm việc cùng nhau nhé?', en: "Let's work together?" },
+  contactLead: { vi: 'Mình đang tìm OJT fullstack. Email là cách nhanh nhất.', en: "I'm looking for a fullstack OJT. Email is the fastest way." },
+  copy: { vi: 'Sao chép email', en: 'Copy email' },
+  copied: { vi: 'Đã sao chép', en: 'Copied' },
+  cv: { vi: 'Tải CV', en: 'Download CV' },
+  boot: ['> khởi động noxelum…', '> nạp dự án … ok', '> nạp công nghệ … ok', '> sẵn sàng.'],
+  bootEn: ['> booting noxelum…', '> loading projects … ok', '> loading stack … ok', '> ready.'],
+  skip: { vi: 'Bỏ qua', en: 'Skip' },
+  built: { vi: 'Thiết kế & code bởi Đăng', en: 'Designed & coded by Đăng' },
+}
