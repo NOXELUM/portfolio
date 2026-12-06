@@ -1,208 +1,317 @@
-import { profile, skills, projects } from './data'
+import { useEffect, useRef, useState } from 'react'
+import PixelField from './PixelField'
+import { useMagnetic, useSpot, reduced, finePointer } from './hooks'
+import { profile, marquee, stack, projects, education, ui } from './data'
 
-function Section({ id, title, children }) {
-  return (
-    <section id={id} className="mx-auto max-w-5xl px-6 py-16">
-      <h2 className="mb-8 text-2xl font-bold">
-        <span className="text-accent">#</span> {title}
-      </h2>
-      {children}
-    </section>
-  )
+function readLang() {
+  try { const s = localStorage.getItem('lang'); if (s === 'vi' || s === 'en') return s } catch { /* ignore */ }
+  return 'vi'
 }
 
-function Button({ href, children, primary }) {
-  const cls = primary
-    ? 'bg-accent text-black hover:opacity-90'
-    : 'border border-white/20 hover:border-accent hover:text-accent'
-  return (
-    <a
-      href={href}
-      target={href.startsWith('http') ? '_blank' : undefined}
-      rel="noreferrer"
-      className={`rounded-lg px-5 py-2.5 text-sm font-semibold transition ${cls}`}
-    >
-      {children}
-    </a>
-  )
-}
+const Github = ({ size = 16 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.34-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>
+)
+const Linkedin = ({ size = 16 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+)
 
-function Header() {
-  const links = [
-    ['Giới thiệu', '#about'],
-    ['Kỹ năng', '#skills'],
-    ['Dự án', '#projects'],
-    ['Liên hệ', '#contact'],
-  ]
-  return (
-    <header className="sticky top-0 z-10 border-b border-white/10 bg-bg/80 backdrop-blur">
-      <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-        <a href="#top" className="font-bold text-accent">
-          {profile.name}
-        </a>
-        <ul className="hidden gap-6 text-sm text-white/70 sm:flex">
-          {links.map(([label, href]) => (
-            <li key={href}>
-              <a href={href} className="hover:text-accent">
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
-  )
-}
+const Svg = ({ size = 16, children }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+)
+const ArrowUpRight = ({ size }) => <Svg size={size}><path d="M7 17 17 7M8 7h9v9" /></Svg>
+const Copy = ({ size }) => <Svg size={size}><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></Svg>
+const Check = ({ size }) => <Svg size={size}><path d="m4 12 5 5L20 6" /></Svg>
+const Download = ({ size }) => <Svg size={size}><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16" /></Svg>
 
-function Hero() {
+/* ---------- boot ---------- */
+function Boot({ lang, onDone }) {
+  const lines = lang === 'vi' ? ui.boot : ui.bootEn
+  const [n, setN] = useState(0)
+  const [out, setOut] = useState(false)
+  useEffect(() => {
+    if (n < lines.length) { const t = setTimeout(() => setN(n + 1), 330); return () => clearTimeout(t) }
+    const t = setTimeout(() => { setOut(true); setTimeout(onDone, 600) }, 380)
+    return () => clearTimeout(t)
+  }, [n, lines.length, onDone])
+  const skip = () => { setOut(true); setTimeout(onDone, 300) }
   return (
-    <div id="top" className="mx-auto max-w-5xl px-6 pb-8 pt-24">
-      <p className="mb-3 font-mono text-sm text-accent">Xin chào, mình là</p>
-      <h1 className="text-4xl font-extrabold sm:text-6xl">{profile.name}</h1>
-      <p className="mt-3 text-xl text-white/80 sm:text-2xl">{profile.role}</p>
-      <p className="mt-6 max-w-2xl text-white/60">{profile.tagline}</p>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Button href="#projects" primary>
-          Xem dự án
-        </Button>
-        {profile.cv && <Button href={profile.cv}>Tải CV</Button>}
-        {profile.github && <Button href={profile.github}>GitHub</Button>}
-        {profile.linkedin && <Button href={profile.linkedin}>LinkedIn</Button>}
+    <div className={`boot${out ? ' out' : ''}`} role="status" aria-live="polite">
+      <div className="boot-inner">
+        {lines.slice(0, n).map((l, i) => <p key={i} className={i === n - 1 ? 'ok' : ''}>{l}</p>)}
+        <div className="boot-bar"><i style={{ '--b': n / lines.length, transition: 'transform .35s' }} /></div>
+        <button onClick={skip}>{ui.skip[lang]}</button>
       </div>
     </div>
   )
 }
 
-function About() {
+/* ---------- header ---------- */
+function Header({ lang, setLang }) {
+  const [s, setS] = useState(false)
+  useEffect(() => {
+    const f = () => setS(window.scrollY > 24)
+    f(); window.addEventListener('scroll', f, { passive: true })
+    return () => window.removeEventListener('scroll', f)
+  }, [])
   return (
-    <Section id="about" title="Giới thiệu">
-      <div className="max-w-2xl space-y-4 text-white/70">
-        {profile.about.map((p, i) => (
-          <p key={i}>{p}</p>
-        ))}
+    <header className={`hdr${s ? ' scrolled' : ''}`}>
+      <div className="shell">
+        <a href="#top" className="logo" aria-label="NOXELUM">
+          <span className="logo-mark"><i /><i /><i /><i /></span>NOXELUM
+        </a>
+        <nav className="nav" aria-label="Primary">
+          <a href="#work">{ui.nav.work[lang]}</a>
+          <a href="#stack">{ui.nav.stack[lang]}</a>
+          <a href="#about">{ui.nav.about[lang]}</a>
+          <a href="#contact">{ui.nav.contact[lang]}</a>
+        </nav>
+        <div className="lang" role="group" aria-label="Language">
+          {['vi', 'en'].map(l => (
+            <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
+          ))}
+        </div>
       </div>
-    </Section>
+    </header>
   )
 }
 
-function Skills() {
+/* ---------- hero ---------- */
+function Hero({ lang }) {
+  const heroRef = useRef(null)
+  const nameRef = useRef(null)
+  const cta1 = useMagnetic()
+  const cta2 = useMagnetic()
+
+  useEffect(() => {
+    const hero = heroRef.current, name = nameRef.current
+    if (!finePointer() || reduced()) { name.style.setProperty('--mx', '50%'); name.style.setProperty('--my', '50%'); return }
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0
+    const r0 = name.getBoundingClientRect(); x = tx = r0.width * 0.2; y = ty = r0.height * 0.4
+    const move = (e) => { const r = name.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top }
+    const loop = () => {
+      x += (tx - x) * 0.14; y += (ty - y) * 0.14
+      name.style.setProperty('--mx', `${x}px`); name.style.setProperty('--my', `${y}px`)
+      raf = requestAnimationFrame(loop)
+    }
+    hero.addEventListener('pointermove', move)
+    raf = requestAnimationFrame(loop)
+    return () => { hero.removeEventListener('pointermove', move); cancelAnimationFrame(raf) }
+  }, [])
+
+  const parts = profile.name.split(' ')
+  const nameLines = [parts.slice(0, -1).join(' '), parts[parts.length - 1]]
   return (
-    <Section id="skills" title="Kỹ năng">
-      <div className="grid gap-4 sm:grid-cols-2">
-        {skills.map((g) => (
-          <div key={g.group} className="rounded-xl bg-card p-5">
-            <h3 className="mb-3 font-semibold text-accent">{g.group}</h3>
-            <div className="flex flex-wrap gap-2">
-              {g.items.map((s) => (
-                <span
-                  key={s}
-                  className="rounded-md bg-white/5 px-3 py-1 text-sm text-white/80"
-                >
-                  {s}
-                </span>
-              ))}
-            </div>
+    <section className="hero" id="top" ref={heroRef}>
+      <PixelField />
+      <div className="scroll-hint">{ui.scroll[lang]}</div>
+      <div className="shell">
+        <div className="status" data-reveal><i className="dot" />{profile.status[lang]}</div>
+        <h1 className="name" ref={nameRef} aria-label={profile.name}>
+          <div className="ghost" aria-hidden="true">{nameLines.map(l => <span key={l}>{l}</span>)}</div>
+          <div className="lit" aria-hidden="true">{nameLines.map(l => <span key={l}>{l}</span>)}</div>
+        </h1>
+        <div className="hero-row">
+          <div data-reveal style={{ '--d': '.15s' }}>
+            <p className="role">{profile.role} <em>/ backend-focused</em></p>
+            <p className="tagline">{profile.tagline[lang]}</p>
           </div>
-        ))}
+          <div className="ctas" data-reveal style={{ '--d': '.3s' }}>
+            <a ref={cta1} className="btn primary" href="#work">{ui.nav.work[lang]} <ArrowUpRight size={16} /></a>
+            <a ref={cta2} className="btn" href="#contact">{ui.nav.contact[lang]}</a>
+          </div>
+        </div>
       </div>
-    </Section>
+    </section>
   )
 }
 
-function Projects() {
+/* ---------- marquee ---------- */
+function Marquee() {
+  const list = [...marquee, ...marquee]
   return (
-    <Section id="projects" title="Dự án">
-      <div className="grid gap-6 md:grid-cols-2">
-        {projects.map((p) => (
-          <article
-            key={p.title}
-            className="flex flex-col overflow-hidden rounded-xl bg-card ring-1 ring-white/5 transition hover:ring-accent/50"
-          >
-            {p.image ? (
-              <img
-                src={p.image}
-                alt={p.title}
-                loading="lazy"
-                className="h-48 w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-48 items-center justify-center bg-white/5 text-sm text-white/30">
-                Chưa có ảnh
-              </div>
-            )}
-            <div className="flex flex-1 flex-col p-5">
-              <h3 className="text-lg font-bold">{p.title}</h3>
-              <p className="mt-2 flex-1 text-sm text-white/60">{p.summary}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {p.stack.map((s) => (
-                  <span
-                    key={s}
-                    className="rounded bg-accent/10 px-2 py-0.5 font-mono text-xs text-accent"
-                  >
-                    {s}
-                  </span>
-                ))}
-              </div>
-              {(p.demo || p.repo) && (
-                <div className="mt-4 flex gap-4 text-sm">
-                  {p.demo && (
-                    <a
-                      href={p.demo}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-accent hover:underline"
-                    >
-                      Demo →
-                    </a>
-                  )}
-                  {p.repo && (
-                    <a
-                      href={p.repo}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-white/70 hover:text-accent"
-                    >
-                      GitHub
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
-          </article>
-        ))}
+    <div className="marquee" aria-hidden="true">
+      <div className="track">
+        {[0, 1].map(k => <div key={k} style={{ display: 'flex' }}>{list.map((t, i) => <span key={i}>{t}</span>)}</div>)}
       </div>
-    </Section>
+    </div>
   )
 }
 
-function Contact() {
+/* ---------- projects ---------- */
+function ProjectCard({ p, lang }) {
+  const ref = useSpot(2.2)
   return (
-    <Section id="contact" title="Liên hệ">
-      <p className="mb-6 max-w-xl text-white/60">
-        Bạn muốn trao đổi về cơ hội thực tập hoặc dự án? Cứ nhắn cho mình nhé.
-      </p>
-      <Button href={`mailto:${profile.email}`} primary>
-        {profile.email}
-      </Button>
-    </Section>
+    <article className="proj" ref={ref} data-reveal>
+      <div>
+        <div className="proj-num">{p.id}</div>
+        <h3>{p.title}</h3>
+        <div className="meta"><span><b>{p.period}</b></span>{p.team && <span>{p.team[lang]}</span>}{p.status && <span className="badge">{p.status[lang]}</span>}</div>
+        <p className="proj-sum">{p.summary[lang]}</p>
+        {p.stack.length > 0 && <div className="chips">{p.stack.map(s => <span className="chip" key={s}>{s}</span>)}</div>}
+        {(p.demo || p.repo) && (
+          <div className="links">
+            {p.demo && <a href={p.demo} target="_blank" rel="noreferrer">{ui.demo[lang]} <ArrowUpRight size={15} /></a>}
+            {p.repo && <a href={p.repo} target="_blank" rel="noreferrer">{ui.code[lang]} <Github size={15} /></a>}
+          </div>
+        )}
+      </div>
+      <div className="mine">
+        {p.mine.length > 0 ? (
+          <>
+            <h4>{ui.myPart[lang]}</h4>
+            <ul>{p.mine.map((m, i) => <li key={i}>{m[lang]}</li>)}</ul>
+          </>
+        ) : (
+          <p className="solo">{lang === 'vi' ? 'Đang trong quá trình làm, sẽ cập nhật thêm.' : 'Work in progress, more to come.'}</p>
+        )}
+      </div>
+    </article>
+  )
+}
+
+function Work({ lang }) {
+  return (
+    <section className="sec" id="work">
+      <div className="shell">
+        <div className="sec-head" data-reveal>
+          <span className="eyebrow">01 / {ui.nav.work[lang]}</span>
+          <h2>{ui.workTitle[lang]}</h2>
+          <p>{ui.workLead[lang]}</p>
+        </div>
+        {projects.map(p => <ProjectCard key={p.id} p={p} lang={lang} />)}
+      </div>
+    </section>
+  )
+}
+
+/* ---------- stack ---------- */
+function Cell({ g, lang }) {
+  const ref = useSpot()
+  return (
+    <div className={`cell${g.learning ? ' learning' : ''}`} ref={ref}>
+      <h3>{g.group[lang]}</h3>
+      <ul>{g.items.map(i => <li key={i}>{i}</li>)}</ul>
+    </div>
+  )
+}
+function Stack({ lang }) {
+  return (
+    <section className="sec" id="stack" style={{ paddingTop: 0 }}>
+      <div className="shell">
+        <div className="sec-head" data-reveal>
+          <span className="eyebrow">02 / {ui.nav.stack[lang]}</span>
+          <h2>{ui.stackTitle[lang]}</h2>
+          <p>{ui.stackLead[lang]}</p>
+        </div>
+        <div className="stack-grid" data-reveal>{stack.map((g, i) => <Cell key={i} g={g} lang={lang} />)}</div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- about ---------- */
+function About({ lang }) {
+  return (
+    <section className="sec" id="about" style={{ paddingTop: 0 }}>
+      <div className="shell">
+        <div className="sec-head" data-reveal>
+          <span className="eyebrow">03 / {ui.nav.about[lang]}</span>
+          <h2>{ui.aboutTitle[lang]}</h2>
+        </div>
+        <div className="about" data-reveal>
+          <div>{profile.about.map((p, i) => <p key={i}>{p[lang]}</p>)}</div>
+          <div className="edu">
+            <small>{education.period}</small>
+            <h3>{education.school}</h3>
+            <p>{education.degree[lang]}</p>
+            <div className="gpa"><strong>8.0</strong>/ 10 · {education.note[lang].split('·')[0].trim()}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- contact ---------- */
+function Contact({ lang }) {
+  const [copied, setCopied] = useState(false)
+  const mail = useMagnetic(0.15)
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(profile.email); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { /* ignore */ }
+  }
+  return (
+    <section className="sec contact" id="contact">
+      <div className="shell">
+        <span className="eyebrow" data-reveal>04 / {ui.nav.contact[lang]}</span>
+        <h2 data-reveal>{lang === 'vi' ? <>Làm việc <em>cùng nhau</em> nhé?</> : <>Let's <em>work</em> together?</>}</h2>
+        <p data-reveal>{ui.contactLead[lang]}</p>
+        <a ref={mail} className="mail" href={`mailto:${profile.email}`} data-reveal>{profile.email} <ArrowUpRight size={20} /></a>
+        <div className="ctas" data-reveal style={{ justifyContent: 'center' }}>
+          <button className="btn" onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? ui.copied[lang] : ui.copy[lang]}</button>
+          <a className="btn" href={profile.github} target="_blank" rel="noreferrer"><Github size={16} /> GitHub</a>
+          <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} /> LinkedIn</a>
+          {profile.cv && <a className="btn primary" href={profile.cv} download><Download size={16} /> {ui.cv[lang]}</a>}
+        </div>
+        <div className="toast" aria-live="polite">{copied ? ui.copied[lang] : ''}</div>
+      </div>
+    </section>
   )
 }
 
 const year = new Date().getFullYear()
 
+/* ---------- app ---------- */
 export default function App() {
+  const [lang, setLangState] = useState(readLang)
+  const [booted, setBooted] = useState(() => {
+    try { return reduced() || sessionStorage.getItem('booted') === '1' } catch { return false }
+  })
+
+  const setLang = (l) => { setLangState(l); try { localStorage.setItem('lang', l) } catch { /* ignore */ } }
+  useEffect(() => { document.documentElement.lang = lang }, [lang])
+
+  // scroll progress + cursor glow
+  useEffect(() => {
+    const root = document.documentElement
+    const onScroll = () => {
+      const max = root.scrollHeight - window.innerHeight
+      root.style.setProperty('--p', String(max > 0 ? window.scrollY / max : 0))
+    }
+    const onMove = (e) => { root.style.setProperty('--cx', `${e.clientX}px`); root.style.setProperty('--cy', `${e.clientY}px`) }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    if (finePointer()) window.addEventListener('pointermove', onMove)
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('pointermove', onMove) }
+  }, [])
+
+  // reveal on scroll (re-run when boot ends so above-the-fold items animate in)
+  useEffect(() => {
+    const els = document.querySelectorAll('[data-reveal]')
+    if (reduced() || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.12 })
+    els.forEach(e => io.observe(e))
+    return () => io.disconnect()
+  }, [booted])
+
+  const done = () => { try { sessionStorage.setItem('booted', '1') } catch { /* ignore */ } setBooted(true) }
+
   return (
     <>
-      <Header />
+      <div className="progress" aria-hidden="true" />
+      <div className="cursor-glow" aria-hidden="true" />
+      {!booted && <Boot lang={lang} onDone={done} />}
+      <Header lang={lang} setLang={setLang} />
       <main>
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Contact />
+        <Hero lang={lang} />
+        <Marquee />
+        <Work lang={lang} />
+        <Stack lang={lang} />
+        <About lang={lang} />
+        <Contact lang={lang} />
       </main>
-      <footer className="border-t border-white/10 py-8 text-center text-sm text-white/40">
-        © {year} {profile.name}
+      <footer className="foot">
+        <span>© {year} {profile.name} · {profile.handle}</span>
+        <span>{ui.built[lang]}</span>
       </footer>
     </>
   )
