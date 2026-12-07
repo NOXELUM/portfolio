@@ -51,7 +51,8 @@ export function initStory(startTrace) {
     const cards = gsap.utils.toArray('.proj')
     cards.forEach((c, i) => {
       if (i === cards.length - 1) return
-      gsap.to(c, {
+      // fromTo: GSAP không nội suy được từ filter 'none', nó sẽ bắt đầu từ brightness(0) (đen kịt)
+      gsap.fromTo(c, { scale: 1, filter: 'brightness(1)' }, {
         scale: 0.94, filter: 'brightness(0.55)', transformOrigin: '50% 0%', ease: 'none',
         scrollTrigger: { trigger: cards[i + 1], start: 'top 85%', end: 'top 25%', scrub: true },
       })
