@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import PixelField from './PixelField'
 import Eclipse from './Eclipse'
 import Trace from './Trace'
+import ContactForm from './ContactForm'
+import Keyboard from './Keyboard'
 import { Split } from './Split'
 import { gsap } from 'gsap'
 import { initStory } from './story'
@@ -208,26 +210,15 @@ function Work({ lang }) {
 /* ---------- stack ---------- */
 /** which projects used this technology (matched against each project's own stack list) */
 function usedIn(item) {
-  const k = item.toLowerCase()
+  const k = (item === 'Node.js' ? 'Express' : item).toLowerCase()
   return projects.filter(p => p.stack.some(s => { const t = s.toLowerCase(); return t.includes(k.split('/')[0]) || k.includes(t) }))
 }
-function Cell({ g, lang }) {
-  const ref = useSpot()
-  return (
-    <div className={`cell${g.learning ? ' learning' : ''}`} ref={ref}>
-      <h3>{g.group[lang]}</h3>
-      <ul>{g.items.map(i => {
-        const used = usedIn(i)
-        return (
-          <li key={i} className="key" title={used.map(p => p.title).join(', ') || undefined}>
-            <span>{i}</span>{used.map(p => <b key={p.id}>{p.id}</b>)}
-          </li>
-        )
-      })}</ul>
-    </div>
-  )
-}
+const SHORT = { 'REST API': 'REST', 'Java Servlet/JSP': 'JSP', 'HTML/CSS': 'CSS', 'Swagger/OpenAPI': 'OpenAPI', 'SQL Server': 'SQL Srv', 'Spring Boot': 'Spring' }
 function Stack({ lang }) {
+  const keys = useMemo(() => stack.flatMap((g, gi) => g.items.map(name => ({
+    name, label: SHORT[name] ?? name, gi, learning: g.learning,
+    used: usedIn(name).map(p => ({ id: p.id, title: p.title })),
+  }))), [])
   return (
     <section className="sec" id="stack" style={{ paddingTop: 0 }}>
       <div className="shell">
@@ -236,7 +227,9 @@ function Stack({ lang }) {
           <h2 className="split" data-split aria-label={ui.stackTitle[lang]}><Split text={ui.stackTitle[lang]} /></h2>
           <p>{ui.stackLead[lang]}</p>
         </div>
-        <div className="stack-grid" data-reveal>{stack.map((g, i) => <Cell key={i} g={g} lang={lang} />)}</div>
+        <div data-reveal>
+          <Keyboard keys={keys} hint={ui.kbHint[lang]} learningText={ui.kbLearning[lang]} usedText={ui.kbUsed[lang]} noneText={ui.kbNone[lang]} />
+        </div>
         <p className="key-hint" data-reveal>{ui.keyHint[lang]}</p>
       </div>
     </section>
@@ -275,18 +268,20 @@ function Contact({ lang }) {
   }
   return (
     <section className="sec contact" id="contact">
-      <div className="shell">
-        <span className="eyebrow" data-reveal>05 / {ui.nav.contact[lang]}</span>
-        <h2 data-reveal>{lang === 'vi' ? <>Làm việc <em>cùng nhau</em> nhé?</> : <>Let's <em>work</em> together?</>}</h2>
-        <p data-reveal>{ui.contactLead[lang]}</p>
-        <a ref={mail} className="mail" href={`mailto:${profile.email}`} data-reveal>{profile.email} <ArrowUpRight size={20} /></a>
-        <div className="ctas" data-reveal style={{ justifyContent: 'center' }}>
-          <button className="btn" onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? ui.copied[lang] : ui.copy[lang]}</button>
-          <a className="btn" href={profile.github} target="_blank" rel="noreferrer"><Github size={16} /> GitHub</a>
-          <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} /> LinkedIn</a>
-          {profile.cv && <a className="btn primary" href={profile.cv} download><Download size={16} /> {ui.cv[lang]}</a>}
+      <div className="shell contact-grid">
+        <div className="contact-info">
+          <span className="eyebrow" data-reveal>05 / {ui.nav.contact[lang]}</span>
+          <h2 data-reveal>{lang === 'vi' ? <>Làm việc <em>cùng nhau</em> nhé?</> : <>Let's <em>work</em> together?</>}</h2>
+          <p data-reveal>{ui.contactLead[lang]}</p>
+          <a ref={mail} className="mail" href={`mailto:${profile.email}`} data-reveal>{profile.email} <ArrowUpRight size={20} /></a>
+          <div className="ctas" data-reveal>
+            <button className="btn" onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? ui.copied[lang] : ui.copy[lang]}</button>
+            <a className="btn" href={profile.github} target="_blank" rel="noreferrer"><Github size={16} /> GitHub</a>
+            <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} /> LinkedIn</a>
+            {profile.cv && <a className="btn primary" href={profile.cv} download><Download size={16} /> {ui.cv[lang]}</a>}
+          </div>
         </div>
-        <div className="toast" aria-live="polite">{copied ? ui.copied[lang] : ''}</div>
+        <div className="contact-form" data-reveal><ContactForm lang={lang} /></div>
       </div>
     </section>
   )
