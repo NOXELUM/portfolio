@@ -13,13 +13,23 @@ const CYCLE = 8 // seconds
  *  - request trace: a light pulse travels client → route → guard → prisma → postgres (front of the ring) and returns behind the disc
  *  - PR constellation: the 6 merged pull requests as stars, hover for the branch
  */
-export default function Eclipse({ lang }) {
+export default function Eclipse({ lang, mode = 'ambient', runKey = 0, onStep, onDone }) {
   const wrap = useRef(null)
   const cv = useRef(null)
   const hover = useRef(null)
   const [tip, setTip] = useState(null)
   const langRef = useRef(lang)
   langRef.current = lang
+  const cb = useRef({ onStep, onDone, mode })
+  cb.current = { onStep, onDone, mode }
+  const run = useRef({ t0: null, step: 0, done: false, fire: 0 })
+
+  useEffect(() => {
+    if (!runKey) return
+    const r = run.current
+    r.t0 = performance.now() / 1000; r.step = 0; r.done = false; r.fire++
+    if (reduced()) { trace.forEach((_, i) => cb.current.onStep?.(i)); cb.current.onDone?.(); r.t0 = null }
+  }, [runKey])
 
   useEffect(() => {
     const canvas = cv.current, box = wrap.current
@@ -50,7 +60,15 @@ export default function Eclipse({ lang }) {
     const draw = (ts) => {
       const g = geo()
       const t = still ? 2.4 : ts / 1000
-      const ph = t % CYCLE
+      const interactive = cb.current.mode === 'run'
+      const r = run.current
+      let ph = interactive ? -1 : t % CYCLE
+      if (interactive && r.t0 !== null) {
+        ph = t - r.t0
+        while (r.step < NODE_TH.length && ph >= 0.6 + 4 * ((170 * D - NODE_TH[r.step]) / (160 * D))) cb.current.onStep?.(r.step++)
+        if (ph > 7.7 && !r.done) { r.done = true; cb.current.onDone?.() }
+        if (ph > 10.5) { r.t0 = null; ph = -1 }
+      }
       ctx.clearRect(0, 0, S, S)
       light.x += (light.tx - light.x) * 0.08; light.y += (light.ty - light.y) * 0.08
 
@@ -95,10 +113,11 @@ export default function Eclipse({ lang }) {
         const p = pt(th)
         const ti = 0.6 + 4 * ((170 * D - th) / (160 * D))
         const flash = still ? 0 : ph >= ti ? Math.max(0, 1 - (ph - ti) / 0.9) : 0
+        const kept = interactive && ph >= ti ? 1 : 0 // stays lit after the pulse passed
         const h = hover.current?.kind === 'n' && hover.current.i === i
         const size = h ? 15 : 10 + flash * 5
         sq(p.x, p.y, size + 8, '#38d4f2', 0.12 + flash * 0.3 + (h ? 0.25 : 0))
-        sq(p.x, p.y, size, h || flash > 0.2 ? '#e9f6fb' : '#9be8ff', 1)
+        sq(p.x, p.y, size, h || flash > 0.2 || kept ? '#e9f6fb' : '#9be8ff', interactive && !kept && !h ? 0.55 : 1)
       })
       if (!still && ph > 0.6 && ph < 4.7) { const u = Math.min(1, (ph - 0.6) / 4); pulse((170 - 160 * u) * D, 1, '#e9f6fb') }
 
@@ -127,7 +146,8 @@ export default function Eclipse({ lang }) {
     if (finePointer()) window.addEventListener('pointermove', onWin)
 
     const onMove = (e) => {
-      const r = canvas.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top
+      const r = canvas.getBoundingClientRect(); const k = S / (r.width || S)
+      const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k
       let found = null; let tp = null
       NODE_TH.forEach((th, i) => {
         const p = pt(th)

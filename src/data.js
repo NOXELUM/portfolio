@@ -124,6 +124,32 @@ export const prs = [
   { n: 335, branch: 'fix/rbac-coach-member-role-overlap', text: { vi: 'Sửa chồng chéo vai trò coach/member trong phân quyền', en: 'Fix coach/member role overlap in RBAC' } },
 ]
 
+// Chương "Trace": mô phỏng minh hoạ luồng đặt lịch (endpoint và số liệu chỉ để minh hoạ)
+export const traceStory = {
+  eyebrow: { vi: 'Một request đi qua hệ thống', en: 'One request through the system' },
+  title: { vi: 'Backend nhìn từ bên trong', en: 'A backend, from the inside' },
+  lead: {
+    vi: 'Một lượt đặt lịch ở Sports Center đi qua năm tầng. Bấm gửi để xem xung sáng chạy từ giao diện xuống cơ sở dữ liệu rồi quay về.',
+    en: 'A booking in Sports Center passes through five layers. Press send to watch the pulse run from the UI down to the database and back.',
+  },
+  send: { vi: 'Gửi request', en: 'Send request' },
+  again: { vi: 'Gửi lại', en: 'Send again' },
+  running: { vi: 'Đang chạy…', en: 'Running…' },
+  note: {
+    vi: 'Mô phỏng minh hoạ. Endpoint và số liệu chỉ để minh hoạ, không phải dữ liệu thật.',
+    en: 'Illustrative simulation. The endpoint and values are examples, not real data.',
+  },
+  head: 'POST /api/bookings',
+  steps: [
+    { vi: 'gửi { slotId, memberId }', en: 'sends { slotId, memberId }' },
+    { vi: 'khớp route, gọi controller', en: 'route matched, controller called' },
+    { vi: 'đủ quyền, body hợp lệ (Zod)', en: 'authorized, body valid (Zod)' },
+    { vi: 'INSERT booking', en: 'INSERT booking' },
+    { vi: 'commit', en: 'commit' },
+  ],
+  res: '201 Created { "id": 1042, "status": "CONFIRMED" }',
+}
+
 export const education = {
   school: 'FPT University',
   degree: { vi: 'Cử nhân Kỹ thuật phần mềm', en: 'B.Sc. Software Engineering' },
@@ -139,6 +165,7 @@ export const ui = {
     contact: { vi: 'Liên hệ', en: 'Contact' },
   },
   scroll: { vi: 'Cuộn xuống', en: 'Scroll' },
+  keyHint: { vi: 'Rê chuột để phím lún xuống, bấm để gửi request. Số 01, 02, 03 là dự án đã dùng công nghệ đó.', en: 'Move the pointer to press keys, click to send a request. The numbers 01, 02, 03 mark the projects that used it.' },
   workTitle: { vi: 'Những thứ mình đã làm', en: 'Things I have built' },
   workLead: { vi: 'Bốn dự án, ghi rõ phần mình làm.', en: 'Four projects, with my part spelled out.' },
   myPart: { vi: 'Phần của mình', en: 'My part' },
@@ -148,7 +175,26 @@ export const ui = {
   stackLead: { vi: 'Chỉ những gì đã có trong dự án thật.', en: 'Only what shipped in real projects.' },
   aboutTitle: { vi: 'Về mình', en: 'About me' },
   contactTitle: { vi: 'Làm việc cùng nhau nhé?', en: "Let's work together?" },
-  contactLead: { vi: 'Mình đang tìm OJT fullstack. Email là cách nhanh nhất.', en: "I'm looking for a fullstack OJT. Email is the fastest way." },
+  contactLead: { vi: 'Mình đang tìm OJT fullstack. Gửi lời nhắn hoặc email đều được.', en: "I'm looking for a fullstack OJT. Send a message or an email, either works." },
+  kbHint: { vi: '> bấm một phím để gửi request', en: '> press a key to send a request' },
+  kbLearning: { vi: 'đang học', en: 'learning' },
+  kbUsed: { vi: 'dự án', en: 'projects' },
+  kbNone: { vi: 'không gắn với dự án cụ thể', en: 'not tied to a specific project' },
+  form: {
+    name: { vi: 'Tên', en: 'Name' },
+    namePh: { vi: 'Bạn tên gì?', en: 'Your name' },
+    message: { vi: 'Lời nhắn', en: 'Message' },
+    messagePh: { vi: 'Vị trí, công ty, hoặc điều bạn muốn trao đổi…', en: 'The role, the company, or what you would like to talk about…' },
+    send: { vi: 'Gửi', en: 'Send' },
+    sending: { vi: 'Đang gửi…', en: 'Sending…' },
+    ok: { vi: 'Đã gửi, mình sẽ trả lời qua email.', en: 'Sent. I will reply by email.' },
+    err: { vi: 'Chưa gửi được.', en: 'Could not send.' },
+    viaMail: { vi: 'Gửi bằng ứng dụng email →', en: 'Send with your email app →' },
+    note: { vi: 'Tin nhắn chỉ gửi tới email của mình, không chia sẻ cho ai khác.', en: 'Your message goes only to my inbox and is not shared.' },
+    errName: { vi: 'Nhập tên (ít nhất 2 ký tự).', en: 'Enter your name (2+ characters).' },
+    errEmail: { vi: 'Email chưa hợp lệ.', en: 'That email does not look valid.' },
+    errMessage: { vi: 'Lời nhắn cần ít nhất 10 ký tự.', en: 'Message needs at least 10 characters.' },
+  },
   copy: { vi: 'Sao chép email', en: 'Copy email' },
   copied: { vi: 'Đã sao chép', en: 'Copied' },
   cv: { vi: 'Tải CV', en: 'Download CV' },
