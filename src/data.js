@@ -124,6 +124,32 @@ export const prs = [
   { n: 335, branch: 'fix/rbac-coach-member-role-overlap', text: { vi: 'Sửa chồng chéo vai trò coach/member trong phân quyền', en: 'Fix coach/member role overlap in RBAC' } },
 ]
 
+// Chương "Trace": mô phỏng minh hoạ luồng đặt lịch (endpoint và số liệu chỉ để minh hoạ)
+export const traceStory = {
+  eyebrow: { vi: 'Một request đi qua hệ thống', en: 'One request through the system' },
+  title: { vi: 'Backend nhìn từ bên trong', en: 'A backend, from the inside' },
+  lead: {
+    vi: 'Một lượt đặt lịch ở Sports Center đi qua năm tầng. Bấm gửi để xem xung sáng chạy từ giao diện xuống cơ sở dữ liệu rồi quay về.',
+    en: 'A booking in Sports Center passes through five layers. Press send to watch the pulse run from the UI down to the database and back.',
+  },
+  send: { vi: 'Gửi request', en: 'Send request' },
+  again: { vi: 'Gửi lại', en: 'Send again' },
+  running: { vi: 'Đang chạy…', en: 'Running…' },
+  note: {
+    vi: 'Mô phỏng minh hoạ. Endpoint và số liệu chỉ để minh hoạ, không phải dữ liệu thật.',
+    en: 'Illustrative simulation. The endpoint and values are examples, not real data.',
+  },
+  head: 'POST /api/bookings',
+  steps: [
+    { vi: 'gửi { slotId, memberId }', en: 'sends { slotId, memberId }' },
+    { vi: 'khớp route, gọi controller', en: 'route matched, controller called' },
+    { vi: 'đủ quyền, body hợp lệ (Zod)', en: 'authorized, body valid (Zod)' },
+    { vi: 'INSERT booking', en: 'INSERT booking' },
+    { vi: 'commit', en: 'commit' },
+  ],
+  res: '201 Created { "id": 1042, "status": "CONFIRMED" }',
+}
+
 export const education = {
   school: 'FPT University',
   degree: { vi: 'Cử nhân Kỹ thuật phần mềm', en: 'B.Sc. Software Engineering' },
@@ -139,6 +165,7 @@ export const ui = {
     contact: { vi: 'Liên hệ', en: 'Contact' },
   },
   scroll: { vi: 'Cuộn xuống', en: 'Scroll' },
+  keyHint: { vi: 'Các số 01, 02, 03 là dự án đã dùng công nghệ đó. Rê chuột để xem tên.', en: 'The numbers 01, 02, 03 mark the projects that used it. Hover for the name.' },
   workTitle: { vi: 'Những thứ mình đã làm', en: 'Things I have built' },
   workLead: { vi: 'Bốn dự án, ghi rõ phần mình làm.', en: 'Four projects, with my part spelled out.' },
   myPart: { vi: 'Phần của mình', en: 'My part' },
