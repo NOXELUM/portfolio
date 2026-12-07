@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import PixelField from './PixelField'
 import Eclipse from './Eclipse'
 import Trace from './Trace'
-import ContactForm from './ContactForm'
 import Keyboard from './Keyboard'
 import { Split } from './Split'
 import { gsap } from 'gsap'
@@ -281,7 +280,13 @@ function Contact({ lang }) {
             {profile.cv && <a className="btn primary" href={profile.cv} download><Download size={16} /> {ui.cv[lang]}</a>}
           </div>
         </div>
-        <div className="contact-form" data-reveal><ContactForm lang={lang} /></div>
+        <aside className="avail" data-reveal>
+          <h3>{ui.avail.title[lang]}</h3>
+          <dl>
+            {ui.avail.rows.map(r => <div key={r.k.en}><dt>{r.k[lang]}</dt><dd>{r.v[lang]}</dd></div>)}
+          </dl>
+          <a className="btn primary" href={`mailto:${profile.email}?subject=${encodeURIComponent(ui.avail.subject[lang])}`}>{ui.avail.cta[lang]} <ArrowUpRight size={16} /></a>
+        </aside>
       </div>
     </section>
   )
