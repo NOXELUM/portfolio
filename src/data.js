@@ -106,6 +106,24 @@ export const projects = [
   },
 ]
 
+export const trace = [
+  { title: 'React client', text: { vi: 'Slot picker và lịch lễ tân (một phần frontend)', en: 'Slot picker and reception calendar (part of the frontend)' } },
+  { title: 'Express route', text: { vi: 'REST API: báo cáo, đặt lịch & ghi danh, danh sách lớp của huấn luyện viên. Có tài liệu OpenAPI/Swagger', en: 'REST APIs: reports, booking & enrollment, trainer class rosters. Documented with OpenAPI/Swagger' } },
+  { title: 'Guard', text: { vi: 'Phân quyền và validation bằng Zod', en: 'Authorization and Zod validation' } },
+  { title: 'Prisma', text: { vi: 'Tầng truy cập dữ liệu của backend', en: 'The backend data-access layer' } },
+  { title: 'PostgreSQL', text: { vi: 'Cơ sở dữ liệu của hệ thống', en: 'The system database' } },
+]
+
+// 6 pull request đã merge (tên nhánh lấy từ lịch sử git của repo)
+export const prs = [
+  { n: 199, branch: 'feat/booking-slot-grid', text: { vi: 'Lưới chọn khung giờ đặt lịch (frontend)', en: 'Booking slot grid (frontend)' } },
+  { n: 224, branch: 'feat/booking-enrollment-views', text: { vi: 'Màn hình đặt lịch và ghi danh', en: 'Booking and enrollment views' } },
+  { n: 227, branch: 'feat/coach-classes', text: { vi: 'Danh sách lớp của huấn luyện viên', en: 'Coach class listing' } },
+  { n: 229, branch: 'feat/member-facility-course-reports', text: { vi: 'Báo cáo hội viên, cơ sở và khóa học', en: 'Member, facility and course reports' } },
+  { n: 311, branch: 'feat/api-admin-list-priority-order', text: { vi: 'Thứ tự ưu tiên cho danh sách admin (API)', en: 'Priority ordering for admin lists (API)' } },
+  { n: 335, branch: 'fix/rbac-coach-member-role-overlap', text: { vi: 'Sửa chồng chéo vai trò coach/member trong phân quyền', en: 'Fix coach/member role overlap in RBAC' } },
+]
+
 export const education = {
   school: 'FPT University',
   degree: { vi: 'Cử nhân Kỹ thuật phần mềm', en: 'B.Sc. Software Engineering' },
