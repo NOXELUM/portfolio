@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import PixelField from './PixelField'
 import Eclipse from './Eclipse'
+import Trace from './Trace'
+import { Split } from './Split'
+import { gsap } from 'gsap'
+import { initStory } from './story'
 import { useMagnetic, useSpot, reduced, finePointer } from './hooks'
 import { profile, marquee, stack, projects, education, ui } from './data'
 
@@ -77,27 +81,43 @@ function Header({ lang, setLang }) {
 }
 
 /* ---------- hero ---------- */
-function Hero({ lang }) {
+function Hero({ lang, ready }) {
   const heroRef = useRef(null)
   const nameRef = useRef(null)
   const cta1 = useMagnetic()
   const cta2 = useMagnetic()
+  const [pre, setPre] = useState(() => !reduced())
+  const st = useRef({ tx: 0, ty: 0, intro: !reduced() })
 
+  // light that follows the pointer across the name (and sweeps through it once on load)
   useEffect(() => {
     const hero = heroRef.current, name = nameRef.current
-    if (!finePointer() || reduced()) { name.style.setProperty('--mx', '50%'); name.style.setProperty('--my', '50%'); return }
-    let tx = 0, ty = 0, x = 0, y = 0, raf = 0
-    const r0 = name.getBoundingClientRect(); x = tx = r0.width * 0.2; y = ty = r0.height * 0.4
-    const move = (e) => { const r = name.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top }
+    if (reduced()) { name.style.setProperty('--mx', '50%'); name.style.setProperty('--my', '50%'); return }
+    let x = -300, y = 0, raf = 0
+    const r0 = name.getBoundingClientRect(); st.current.tx = -300; st.current.ty = y = r0.height * 0.4
+    const move = (e) => { if (st.current.intro) return; const r = name.getBoundingClientRect(); st.current.tx = e.clientX - r.left; st.current.ty = e.clientY - r.top }
     const loop = () => {
-      x += (tx - x) * 0.14; y += (ty - y) * 0.14
+      x += (st.current.tx - x) * (st.current.intro ? 0.35 : 0.14); y += (st.current.ty - y) * 0.14
       name.style.setProperty('--mx', `${x}px`); name.style.setProperty('--my', `${y}px`)
       raf = requestAnimationFrame(loop)
     }
-    hero.addEventListener('pointermove', move)
+    if (finePointer()) hero.addEventListener('pointermove', move)
     raf = requestAnimationFrame(loop)
     return () => { hero.removeEventListener('pointermove', move); cancelAnimationFrame(raf) }
   }, [])
+
+  // cinematic intro: the name is wiped in by a sweep of light, then the eclipse rises
+  useEffect(() => {
+    if (!ready || !pre) return
+    const name = nameRef.current
+    const w = name.getBoundingClientRect().width
+    const tl = gsap.timeline({ delay: 0.25, onComplete: () => { st.current.intro = false; if (!finePointer()) { st.current.tx = w * 0.2; st.current.ty = name.getBoundingClientRect().height * 0.4 } setPre(false) } })
+    tl.fromTo(name, { clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% -2% -20% 0)', duration: 1.9, ease: 'power2.inOut' }, 0)
+      .to(st.current, { tx: w + 300, duration: 1.9, ease: 'power2.inOut' }, 0)
+      .fromTo('.hero .status, .hero .hero-copy, .hero .ctas', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1, stagger: 0.14, ease: 'power3.out', clearProps: 'transform' }, 1.0)
+      .fromTo('.eclipse-wrap .eclipse', { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 1.6, ease: 'power3.out' }, 0.5)
+    return () => { tl.kill() }
+  }, [ready, pre])
 
   const parts = profile.name.split(' ')
   const nameLines = [parts.slice(0, -1).join(' '), parts[parts.length - 1]]
@@ -106,17 +126,17 @@ function Hero({ lang }) {
       <PixelField />
       <div className="eclipse-wrap"><Eclipse lang={lang} /></div>
       <div className="shell">
-        <div className="status" data-reveal><i className="dot" />{profile.status[lang]}</div>
-        <h1 className="name" ref={nameRef} aria-label={profile.name}>
+        <div className="status" style={pre ? { opacity: 0 } : undefined}><i className="dot" />{profile.status[lang]}</div>
+        <h1 className="name" ref={nameRef} aria-label={profile.name} style={pre ? { clipPath: 'inset(-20% 100% -20% 0)' } : undefined}>
           <div className="ghost" aria-hidden="true">{nameLines.map(l => <span key={l}>{l}</span>)}</div>
           <div className="lit" aria-hidden="true">{nameLines.map(l => <span key={l}>{l}</span>)}</div>
         </h1>
         <div className="hero-row">
-          <div data-reveal style={{ '--d': '.15s' }}>
+          <div className="hero-copy" style={pre ? { opacity: 0 } : undefined}>
             <p className="role">{profile.role} <em>/ backend-focused</em></p>
             <p className="tagline">{profile.tagline[lang]}</p>
           </div>
-          <div className="ctas" data-reveal style={{ '--d': '.3s' }}>
+          <div className="ctas" style={pre ? { opacity: 0 } : undefined}>
             <a ref={cta1} className="btn primary" href="#work">{ui.nav.work[lang]} <ArrowUpRight size={16} /></a>
             <a ref={cta2} className="btn" href="#contact">{ui.nav.contact[lang]}</a>
           </div>
@@ -139,13 +159,13 @@ function Marquee() {
 }
 
 /* ---------- projects ---------- */
-function ProjectCard({ p, lang }) {
-  const ref = useSpot(2.2)
+function ProjectCard({ p, lang, n }) {
+  const ref = useSpot()
   return (
-    <article className="proj" ref={ref} data-reveal>
+    <article className="proj" ref={ref} style={{ '--n': n }}>
       <div>
         <div className="proj-num">{p.id}</div>
-        <h3>{p.title}</h3>
+        <h3 className="split" data-split aria-label={p.title}><Split text={p.title} /></h3>
         <div className="meta"><span><b>{p.period}</b></span>{p.team && <span>{p.team[lang]}</span>}{p.status && <span className="badge">{p.status[lang]}</span>}</div>
         <p className="proj-sum">{p.summary[lang]}</p>
         {p.stack.length > 0 && <div className="chips">{p.stack.map(s => <span className="chip" key={s}>{s}</span>)}</div>}
@@ -175,23 +195,35 @@ function Work({ lang }) {
     <section className="sec" id="work">
       <div className="shell">
         <div className="sec-head" data-reveal>
-          <span className="eyebrow">01 / {ui.nav.work[lang]}</span>
-          <h2>{ui.workTitle[lang]}</h2>
+          <span className="eyebrow">02 / {ui.nav.work[lang]}</span>
+          <h2 className="split" data-split aria-label={ui.workTitle[lang]}><Split text={ui.workTitle[lang]} /></h2>
           <p>{ui.workLead[lang]}</p>
         </div>
-        {projects.map(p => <ProjectCard key={p.id} p={p} lang={lang} />)}
+        {projects.map((p, i) => <ProjectCard key={p.id} p={p} lang={lang} n={i} />)}
       </div>
     </section>
   )
 }
 
 /* ---------- stack ---------- */
+/** which projects used this technology (matched against each project's own stack list) */
+function usedIn(item) {
+  const k = item.toLowerCase()
+  return projects.filter(p => p.stack.some(s => { const t = s.toLowerCase(); return t.includes(k.split('/')[0]) || k.includes(t) }))
+}
 function Cell({ g, lang }) {
   const ref = useSpot()
   return (
     <div className={`cell${g.learning ? ' learning' : ''}`} ref={ref}>
       <h3>{g.group[lang]}</h3>
-      <ul>{g.items.map(i => <li key={i}>{i}</li>)}</ul>
+      <ul>{g.items.map(i => {
+        const used = usedIn(i)
+        return (
+          <li key={i} className="key" title={used.map(p => p.title).join(', ') || undefined}>
+            <span>{i}</span>{used.map(p => <b key={p.id}>{p.id}</b>)}
+          </li>
+        )
+      })}</ul>
     </div>
   )
 }
@@ -200,11 +232,12 @@ function Stack({ lang }) {
     <section className="sec" id="stack" style={{ paddingTop: 0 }}>
       <div className="shell">
         <div className="sec-head" data-reveal>
-          <span className="eyebrow">02 / {ui.nav.stack[lang]}</span>
-          <h2>{ui.stackTitle[lang]}</h2>
+          <span className="eyebrow">03 / {ui.nav.stack[lang]}</span>
+          <h2 className="split" data-split aria-label={ui.stackTitle[lang]}><Split text={ui.stackTitle[lang]} /></h2>
           <p>{ui.stackLead[lang]}</p>
         </div>
         <div className="stack-grid" data-reveal>{stack.map((g, i) => <Cell key={i} g={g} lang={lang} />)}</div>
+        <p className="key-hint" data-reveal>{ui.keyHint[lang]}</p>
       </div>
     </section>
   )
@@ -216,8 +249,8 @@ function About({ lang }) {
     <section className="sec" id="about" style={{ paddingTop: 0 }}>
       <div className="shell">
         <div className="sec-head" data-reveal>
-          <span className="eyebrow">03 / {ui.nav.about[lang]}</span>
-          <h2>{ui.aboutTitle[lang]}</h2>
+          <span className="eyebrow">04 / {ui.nav.about[lang]}</span>
+          <h2 className="split" data-split aria-label={ui.aboutTitle[lang]}><Split text={ui.aboutTitle[lang]} /></h2>
         </div>
         <div className="about" data-reveal>
           <div>{profile.about.map((p, i) => <p key={i}>{p[lang]}</p>)}</div>
@@ -243,7 +276,7 @@ function Contact({ lang }) {
   return (
     <section className="sec contact" id="contact">
       <div className="shell">
-        <span className="eyebrow" data-reveal>04 / {ui.nav.contact[lang]}</span>
+        <span className="eyebrow" data-reveal>05 / {ui.nav.contact[lang]}</span>
         <h2 data-reveal>{lang === 'vi' ? <>Làm việc <em>cùng nhau</em> nhé?</> : <>Let's <em>work</em> together?</>}</h2>
         <p data-reveal>{ui.contactLead[lang]}</p>
         <a ref={mail} className="mail" href={`mailto:${profile.email}`} data-reveal>{profile.email} <ArrowUpRight size={20} /></a>
@@ -267,6 +300,8 @@ export default function App() {
   const [booted, setBooted] = useState(() => {
     try { return reduced() || sessionStorage.getItem('booted') === '1' } catch { return false }
   })
+
+  const traceRef = useRef(null)
 
   const setLang = (l) => { setLangState(l); try { localStorage.setItem('lang', l) } catch { /* ignore */ } }
   useEffect(() => { document.documentElement.lang = lang }, [lang])
@@ -294,6 +329,21 @@ export default function App() {
     return () => io.disconnect()
   }, [booted])
 
+  // split headings: letters rise when the heading scrolls into view
+  useEffect(() => {
+    const els = document.querySelectorAll('[data-split]')
+    if (reduced() || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('done')); return }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('done'); io.unobserve(e.target) } }), { threshold: 0.4 })
+    els.forEach(e => io.observe(e))
+    return () => io.disconnect()
+  }, [])
+
+  // smooth scroll + scroll-driven chapters (skipped entirely for reduced motion)
+  useEffect(() => {
+    if (reduced()) return
+    return initStory(() => traceRef.current?.start())
+  }, [])
+
   const done = () => { try { sessionStorage.setItem('booted', '1') } catch { /* ignore */ } setBooted(true) }
 
   return (
@@ -303,8 +353,9 @@ export default function App() {
       {!booted && <Boot lang={lang} onDone={done} />}
       <Header lang={lang} setLang={setLang} />
       <main>
-        <Hero lang={lang} />
+        <Hero lang={lang} ready={booted} />
         <Marquee />
+        <Trace ref={traceRef} lang={lang} />
         <Work lang={lang} />
         <Stack lang={lang} />
         <About lang={lang} />
