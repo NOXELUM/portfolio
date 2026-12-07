@@ -30,7 +30,7 @@ export default function PixelField() {
     }
 
     const mix = (t) => {
-      const r = Math.round(34 + (166 - 34) * t), g = Math.round(211 + (206 - 211) * t), b = Math.round(238 + (0 - 238) * t)
+      const r = Math.round(56 + (190 - 56) * t), g = Math.round(212 + (240 - 212) * t), b = Math.round(242 + (255 - 242) * t)
       return `rgb(${r},${g},${b})`
     }
 
@@ -42,7 +42,7 @@ export default function PixelField() {
           const cx = x * CELL + CELL / 2, cy = y * CELL + CELL / 2
           // dim base grid dot
           ctx.globalAlpha = 0.14
-          ctx.fillStyle = '#8399a7'
+          ctx.fillStyle = '#7f9db0'
           ctx.fillRect(cx - 1, cy - 1, 2, 2)
           if (v > 0.02) {
             const s = (CELL - 8) * (0.35 + 0.65 * v)

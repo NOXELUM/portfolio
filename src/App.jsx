@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import PixelField from './PixelField'
+import Eclipse from './Eclipse'
 import { useMagnetic, useSpot, reduced, finePointer } from './hooks'
 import { profile, marquee, stack, projects, education, ui } from './data'
 
@@ -103,7 +104,7 @@ function Hero({ lang }) {
   return (
     <section className="hero" id="top" ref={heroRef}>
       <PixelField />
-      <div className="scroll-hint">{ui.scroll[lang]}</div>
+      <div className="eclipse-wrap"><Eclipse lang={lang} /></div>
       <div className="shell">
         <div className="status" data-reveal><i className="dot" />{profile.status[lang]}</div>
         <h1 className="name" ref={nameRef} aria-label={profile.name}>
