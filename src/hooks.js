@@ -13,7 +13,10 @@ export function useSpot(tilt = 0) {
   useEffect(() => {
     const el = ref.current
     if (!el || !finePointer()) return
-    const move = (e) => {
+    let raf = 0, ev = null
+    const apply = () => {
+      raf = 0
+      const e = ev
       const r = el.getBoundingClientRect()
       const x = e.clientX - r.left
       const y = e.clientY - r.top
@@ -25,12 +28,14 @@ export function useSpot(tilt = 0) {
         el.style.transform = `perspective(1400px) rotateX(${rx}deg) rotateY(${ry}deg)`
       }
     }
+    const move = (e) => { ev = e; if (!raf) raf = requestAnimationFrame(apply) }
     const leave = () => {
       el.style.transform = ''
     }
-    el.addEventListener('pointermove', move)
+    el.addEventListener('pointermove', move, { passive: true })
     el.addEventListener('pointerleave', leave)
     return () => {
+      cancelAnimationFrame(raf)
       el.removeEventListener('pointermove', move)
       el.removeEventListener('pointerleave', leave)
     }

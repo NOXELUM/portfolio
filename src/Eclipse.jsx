@@ -93,7 +93,7 @@ export default function Eclipse({ lang, mode = 'ambient', runKey = 0, onStep, on
       // glow + disc
       const gl = ctx.createRadialGradient(g.cx + light.x * g.R * 0.4, g.cy + light.y * g.R * 0.4, g.R * 0.8, g.cx, g.cy, g.R * 2.6)
       gl.addColorStop(0, 'rgba(56,212,242,0.22)'); gl.addColorStop(1, 'rgba(56,212,242,0)')
-      ctx.fillStyle = gl; ctx.fillRect(0, 0, S, S)
+      ctx.fillStyle = gl; { const gr = g.R * 2.6; ctx.fillRect(g.cx - gr, g.cy - gr, gr * 2, gr * 2) }
       const body = ctx.createRadialGradient(g.cx + light.x * g.R * 0.5, g.cy + light.y * g.R * 0.5, g.R * 0.1, g.cx, g.cy, g.R)
       body.addColorStop(0, '#0d2736'); body.addColorStop(0.55, '#030a10'); body.addColorStop(1, '#01040a')
       ctx.beginPath(); ctx.arc(g.cx, g.cy, g.R, 0, 7); ctx.fillStyle = body; ctx.fill()
@@ -128,7 +128,7 @@ export default function Eclipse({ lang, mode = 'ambient', runKey = 0, onStep, on
 
     const loop = (ts) => { raf = requestAnimationFrame(loop); if (visible) draw(ts) }
     const resize = () => {
-      S = box.clientWidth; dpr = Math.min(window.devicePixelRatio || 1, 2)
+      S = box.clientWidth; dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       canvas.width = S * dpr; canvas.height = S * dpr; canvas.style.width = S + 'px'; canvas.style.height = S + 'px'
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       if (still) draw(0)

@@ -19,7 +19,7 @@ export default function PixelField() {
     const still = reduced()
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       w = parent.clientWidth; h = parent.clientHeight
       cv.width = w * dpr; cv.height = h * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -29,27 +29,30 @@ export default function PixelField() {
       draw()
     }
 
-    const mix = (t) => {
-      const r = Math.round(56 + (190 - 56) * t), g = Math.round(212 + (240 - 212) * t), b = Math.round(242 + (255 - 242) * t)
-      return `rgb(${r},${g},${b})`
-    }
+    // bảng màu dựng sẵn (tránh tạo chuỗi rgb() cho từng ô mỗi khung hình)
+    const LUT = Array.from({ length: 33 }, (_, i) => {
+      const t = i / 32
+      return `rgb(${Math.round(56 + 134 * t)},${Math.round(212 + 28 * t)},${Math.round(242 + 13 * t)})`
+    })
 
     const draw = () => {
       ctx.clearRect(0, 0, w, h)
+      // lưới chấm mờ: gom thành một path, tô một lần
+      ctx.globalAlpha = 0.14
+      ctx.fillStyle = '#7f9db0'
+      ctx.beginPath()
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) ctx.rect(x * CELL + CELL / 2 - 1, y * CELL + CELL / 2 - 1, 2, 2)
+      ctx.fill()
+      // chỉ vẽ các ô đang sáng
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
           const v = heat[y * cols + x]
+          if (v <= 0.02) continue
           const cx = x * CELL + CELL / 2, cy = y * CELL + CELL / 2
-          // dim base grid dot
-          ctx.globalAlpha = 0.14
-          ctx.fillStyle = '#7f9db0'
-          ctx.fillRect(cx - 1, cy - 1, 2, 2)
-          if (v > 0.02) {
-            const s = (CELL - 8) * (0.35 + 0.65 * v)
-            ctx.globalAlpha = Math.min(1, v * 0.95)
-            ctx.fillStyle = mix(Math.min(1, Math.max(0, (cx / w) * 0.8 + (y % 3) * 0.05 + (1 - v) * 0.2)))
-            ctx.fillRect(cx - s / 2, cy - s / 2, s, s)
-          }
+          const s = (CELL - 8) * (0.35 + 0.65 * v)
+          ctx.globalAlpha = Math.min(1, v * 0.95)
+          ctx.fillStyle = LUT[Math.round(Math.min(1, Math.max(0, (cx / w) * 0.8 + (y % 3) * 0.05 + (1 - v) * 0.2)) * 32)]
+          ctx.fillRect(cx - s / 2, cy - s / 2, s, s)
         }
       }
       ctx.globalAlpha = 1

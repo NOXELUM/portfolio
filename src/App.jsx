@@ -94,17 +94,21 @@ function Hero({ lang, ready }) {
   useEffect(() => {
     const hero = heroRef.current, name = nameRef.current
     if (reduced()) { name.style.setProperty('--mx', '50%'); name.style.setProperty('--my', '50%'); return }
-    let x = -300, y = 0, raf = 0
+    let x = -300, y = 0, raf = 0, visible = true
     const r0 = name.getBoundingClientRect(); st.current.tx = -300; st.current.ty = y = r0.height * 0.4
     const move = (e) => { if (st.current.intro) return; const r = name.getBoundingClientRect(); st.current.tx = e.clientX - r.left; st.current.ty = e.clientY - r.top }
     const loop = () => {
-      x += (st.current.tx - x) * (st.current.intro ? 0.35 : 0.14); y += (st.current.ty - y) * 0.14
-      name.style.setProperty('--mx', `${x}px`); name.style.setProperty('--my', `${y}px`)
       raf = requestAnimationFrame(loop)
+      if (!visible) return
+      const dx = st.current.tx - x, dy = st.current.ty - y
+      if (Math.abs(dx) < 0.1 && Math.abs(dy) < 0.1) return // đã tới nơi: không ghi style nữa
+      x += dx * (st.current.intro ? 0.35 : 0.14); y += dy * 0.14
+      name.style.setProperty('--mx', `${x.toFixed(1)}px`); name.style.setProperty('--my', `${y.toFixed(1)}px`)
     }
-    if (finePointer()) hero.addEventListener('pointermove', move)
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting }); io.observe(hero)
+    if (finePointer()) hero.addEventListener('pointermove', move, { passive: true })
     raf = requestAnimationFrame(loop)
-    return () => { hero.removeEventListener('pointermove', move); cancelAnimationFrame(raf) }
+    return () => { hero.removeEventListener('pointermove', move); cancelAnimationFrame(raf); io.disconnect() }
   }, [])
 
   // cinematic intro: the name is wiped in by a sweep of light, then the eclipse rises
@@ -164,6 +168,7 @@ function ProjectCard({ p, lang, n }) {
   const ref = useSpot()
   return (
     <article className="proj" ref={ref} style={{ '--n': n }}>
+      <i className="proj-dim" aria-hidden="true" />
       <div>
         <div className="proj-num">{p.id}</div>
         <h3 className="split" data-split aria-label={p.title}><Split text={p.title} /></h3>
@@ -184,7 +189,7 @@ function ProjectCard({ p, lang, n }) {
             <ul>{p.mine.map((m, i) => <li key={i}>{m[lang]}</li>)}</ul>
           </>
         ) : (
-          <p className="solo">{lang === 'vi' ? 'Đang trong quá trình làm, sẽ cập nhật thêm.' : 'Work in progress, more to come.'}</p>
+          <p className="solo">{lang === 'vi' ? 'Dự án đang làm, mình sẽ bổ sung sau.' : 'Work in progress, more to come.'}</p>
         )}
       </div>
     </article>
@@ -302,22 +307,30 @@ export default function App() {
   })
 
   const traceRef = useRef(null)
+  const progressRef = useRef(null)
+  const glowRef = useRef(null)
 
   const setLang = (l) => { setLangState(l); try { localStorage.setItem('lang', l) } catch { /* ignore */ } }
   useEffect(() => { document.documentElement.lang = lang }, [lang])
 
   // scroll progress + cursor glow
   useEffect(() => {
-    const root = document.documentElement
-    const onScroll = () => {
-      const max = root.scrollHeight - window.innerHeight
-      root.style.setProperty('--p', String(max > 0 ? window.scrollY / max : 0))
+    // ghi thẳng vào 2 phần tử (không set biến CSS lên <html>, vì sẽ buộc trình duyệt tính lại style cả trang mỗi lần cuộn/rê chuột)
+    const bar = progressRef.current, glow = glowRef.current
+    let raf = 0, y = 0, mx = -999, my = -999, dirty = false
+    const flush = () => {
+      raf = 0; dirty = false
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`
+      glow.style.transform = `translate3d(${mx}px, ${my}px, 0)`
     }
-    const onMove = (e) => { root.style.setProperty('--cx', `${e.clientX}px`); root.style.setProperty('--cy', `${e.clientY}px`) }
-    onScroll()
+    const kick = () => { if (!raf) raf = requestAnimationFrame(flush) }
+    const onScroll = () => { y = window.scrollY; kick() }
+    const onMove = (e) => { mx = e.clientX; my = e.clientY; kick() }
+    y = window.scrollY; flush()
     window.addEventListener('scroll', onScroll, { passive: true })
-    if (finePointer()) window.addEventListener('pointermove', onMove)
-    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('pointermove', onMove) }
+    if (finePointer()) window.addEventListener('pointermove', onMove, { passive: true })
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); window.removeEventListener('pointermove', onMove) }
   }, [])
 
   // reveal on scroll (re-run when boot ends so above-the-fold items animate in)
@@ -348,8 +361,8 @@ export default function App() {
 
   return (
     <>
-      <div className="progress" aria-hidden="true" />
-      <div className="cursor-glow" aria-hidden="true" />
+      <div className="progress" ref={progressRef} aria-hidden="true" />
+      <div className="cursor-glow" ref={glowRef} aria-hidden="true" />
       {!booted && <Boot lang={lang} onDone={done} />}
       <Header lang={lang} setLang={setLang} />
       <main>

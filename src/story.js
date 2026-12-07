@@ -51,11 +51,10 @@ export function initStory(startTrace) {
     const cards = gsap.utils.toArray('.proj')
     cards.forEach((c, i) => {
       if (i === cards.length - 1) return
-      // fromTo: GSAP không nội suy được từ filter 'none', nó sẽ bắt đầu từ brightness(0) (đen kịt)
-      gsap.fromTo(c, { scale: 1, filter: 'brightness(1)' }, {
-        scale: 0.94, filter: 'brightness(0.55)', transformOrigin: '50% 0%', ease: 'none',
-        scrollTrigger: { trigger: cards[i + 1], start: 'top 85%', end: 'top 25%', scrub: true },
-      })
+      // tối dần bằng lớp phủ (opacity) thay vì filter: filter buộc vẽ lại cả thẻ mỗi khung hình, opacity thì chạy trên GPU
+      const st = { trigger: cards[i + 1], start: 'top 85%', end: 'top 25%', scrub: true }
+      gsap.fromTo(c, { scale: 1 }, { scale: 0.94, transformOrigin: '50% 0%', ease: 'none', scrollTrigger: st })
+      gsap.fromTo(c.querySelector('.proj-dim'), { opacity: 0 }, { opacity: 0.45, ease: 'none', scrollTrigger: st })
     })
   })
 
