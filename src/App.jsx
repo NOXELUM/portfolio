@@ -251,11 +251,18 @@ function About({ lang }) {
         </div>
         <div className="about" data-reveal>
           <div>{profile.about.map((p, i) => <p key={i}>{p[lang]}</p>)}</div>
-          <div className="edu">
-            <small>{education.period}</small>
-            <h3>{education.school}</h3>
-            <p>{education.degree[lang]}</p>
-            <div className="gpa"><strong>8.0</strong>/ 10 · {education.note[lang].split('·')[0].trim()}</div>
+          <div className="about-side">
+            {profile.photo && (
+              <figure className="portrait">
+                <img src={profile.photo} alt={profile.name} width="400" height="500" loading="lazy" decoding="async" />
+              </figure>
+            )}
+            <div className="edu">
+              <small>{education.period}</small>
+              <h3>{education.school}</h3>
+              <p>{education.degree[lang]}</p>
+              <div className="gpa"><strong>8.0</strong>/ 10 · {education.note[lang].split('·')[0].trim()}</div>
+            </div>
           </div>
         </div>
       </div>
