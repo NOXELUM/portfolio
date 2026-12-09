@@ -20,8 +20,8 @@ export const profile = {
   },
   about: [
     {
-      vi: "Mình đang học kỳ 5/9 ngành Kỹ thuật phần mềm ở FPT University (GPA 8.0/10). Mình thiên về backend, và đang làm quen thêm phần frontend với TypeScript, Node.js và React.",
-      en: "I'm in semester 5 of 9 studying Software Engineering at FPT University (GPA 8.0/10), focused on backend and growing into fullstack with TypeScript, Node.js and React.",
+      vi: "Mình đang học kỳ 5/9 ngành Kỹ thuật phần mềm ở FPT University (GPA 8.0/10). Mình tập trung vào backend với TypeScript, Node.js và Spring Boot, bên cạnh đó làm quen phần frontend với React.",
+      en: "I'm in semester 5 of 9 studying Software Engineering at FPT University (GPA 8.0/10), focused on backend with TypeScript, Node.js and Spring Boot, and picking up frontend with React alongside.",
     },
     {
       vi: "Mình muốn đi OJT ở nơi làm sản phẩm thật, có mentor kèm, để học cách viết code mà người khác đọc và bảo trì được.",

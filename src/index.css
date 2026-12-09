@@ -166,8 +166,8 @@ section { position: relative; z-index: 2; }
 .about { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 7rem); }
 .about p { font-size: clamp(1.15rem, 2vw, 1.5rem); line-height: 1.5; letter-spacing: -0.02em; }
 .about p + p { margin-top: 1.4rem; color: var(--color-muted); }
-.about-side { display: grid; gap: 1.25rem; align-self: start; }
-.portrait { position: relative; margin: 0; max-width: 340px; aspect-ratio: 4 / 5; border: 1px solid var(--line-2); background: var(--color-surface); }
+.about-text .edu { margin-top: 2.2rem; }
+.portrait { position: relative; margin: 0; width: 100%; max-width: 400px; justify-self: end; align-self: start; aspect-ratio: 4 / 5; border: 1px solid var(--line-2); background: var(--color-surface); }
 .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .portrait::before, .portrait::after { content: ''; position: absolute; width: 22px; height: 22px; border: 2px solid var(--color-cyan); pointer-events: none; }
 .portrait::before { top: -7px; left: -7px; border-right: 0; border-bottom: 0; }
@@ -178,7 +178,7 @@ section { position: relative; z-index: 2; }
 .edu p { font-size: 1rem; color: var(--color-muted); letter-spacing: 0; }
 .edu .gpa { margin-top: 1.4rem; display: flex; align-items: baseline; gap: 0.6rem; font-family: var(--font-mono); color: var(--color-lime); }
 .edu .gpa strong { font-size: 3.2rem; letter-spacing: -0.06em; font-family: var(--font-sans); }
-@media (max-width: 900px) { .about { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .about { grid-template-columns: 1fr; } .portrait { order: -1; justify-self: start; max-width: 300px; } }
 
 /* contact */
 .contact { text-align: left; overflow: hidden; border-top: 1px solid var(--line); }
