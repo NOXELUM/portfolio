@@ -24,8 +24,8 @@ export const profile = {
       en: "I'm in semester 5 of 9 studying Software Engineering at FPT University (GPA 8.0/10), focused on backend with TypeScript, Node.js and Spring Boot, and picking up frontend with React alongside.",
     },
     {
-      vi: "Mình muốn đi OJT ở nơi làm sản phẩm thật, có mentor kèm, để học cách viết code mà người khác đọc và bảo trì được.",
-      en: "I want an OJT in a team shipping real products, with a mentor, to learn how to write code that other people can read and maintain.",
+      vi: "Mình muốn đi OJT ở nơi làm sản phẩm thật, có mentor kèm, để viết code người khác đọc và bảo trì được, và dùng AI đúng chỗ.",
+      en: "I want an OJT on a real product with a mentor, to write code others can read and maintain, and to use AI where it actually helps.",
     },
   ],
 };
